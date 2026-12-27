@@ -26,21 +26,20 @@ RUN mkdir /rust
 RUN wget                         \
       --quiet                    \
       --https-only               \
-      --secure-protocol=TLSv1_2  \
-      --output-document=-        \
+      --secure-protocol=TLSv1_3  \
+      -O /tmp/rustup-init.sh     \
       https://sh.rustup.rs       \
-  | env                          \
+ && env                          \
       RUSTUP_HOME=/rust/rustup   \
       CARGO_HOME=/rust/cargo     \
-    /bin/sh                      \
-      -s                         \
-      --                         \
+    /bin/sh /tmp/rustup-init.sh  \
       --quiet                    \
       --default-toolchain=stable \
       --profile=minimal          \
       --component clippy         \
       --no-modify-path           \
-      -y
+      -y                         \
+ && rm /tmp/rustup-init.sh
 
 FROM ghcr.io/ruby/${os}:${version}${variant} AS compilers
 ARG packages
